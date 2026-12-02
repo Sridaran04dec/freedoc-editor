@@ -1,0 +1,61 @@
+import forms from '@tailwindcss/forms';
+
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      colors: {
+        warning: '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#006948',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#00855D',
+        'light-secondary': '#3E6753',
+        'light-secondary-container': '#C0EDD3',
+        'light-on-secondary-container': '#133524',
+        'light-tertiary': '#9B3E3B',
+        'light-error': '#BA1A1A',
+        'light-error-container': '#FFDAD6',
+        'light-background': '#F5FBF5',
+        'light-on-background': '#171D19',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#EFF5EF',
+        'light-surface-container': '#E9EFE9',
+        'light-on-surface': '#171D19',
+        'light-on-surface-variant': '#3D4A42',
+        'light-outline': '#6D7A72',
+        'light-outline-variant': '#BCCAC0',
+      },
+      borderRadius: { sm: '4px', DEFAULT: '8px', md: '12px', lg: '16px', full: '9999px' },
+      spacing: {
+        'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '16px',
+        'gutter-lg': '24px', 'gutter-xl': '32px', section: '48px',
+      },
+      fontFamily: {
+        headline: ['"Red Hat Text"', 'sans-serif'],
+        body: ['"Instrument Sans"', 'sans-serif'],
+        label: ['"Instrument Sans"', 'sans-serif'],
+        mono: ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px' }],
+        'body-md': ['14px', { lineHeight: '20px' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: { 'state-change': '100ms' },
+    },
+  },
+  plugins: [forms],
+};
