@@ -1,0 +1,13 @@
+{
+  "name": "FreeDoc Editor",
+  "short_name": "FreeDoc",
+  "description": "Free online PDF and Word document editor that works in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5FBF5",
+  "theme_color": "#006948",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

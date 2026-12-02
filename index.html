@@ -3,11 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FreeDoc Editor — Free Online PDF &amp; Word Document Editor</title>
+
+    <!-- Primary SEO -->
+    <title>FreeDoc Editor – Free Online PDF &amp; Word Document Editor</title>
+    <meta name="description" content="Edit PDF and Word (.docx) files free in your browser. Add text, cover and replace content, highlight, run OCR and download. No signup, files never leave your device." />
+    <meta name="keywords" content="free pdf editor, online pdf editor, edit pdf online, word editor online, docx editor, edit docx online, pdf ocr, free document editor, no signup pdf editor" />
+    <meta name="author" content="FreeDoc Editor" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://freedoc-editor.onrender.com/" />
+    <meta name="theme-color" content="#006948" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./public/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./public/favicon-16x16.png" />
+    <link rel="shortcut icon" href="./public/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./public/apple-touch-icon.png" />
+    <link rel="manifest" href="./public/site.webmanifest" />
+
+    <!-- Open Graph (WhatsApp, Facebook, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FreeDoc Editor" />
+    <meta property="og:title" content="FreeDoc Editor – Free Online PDF &amp; Word Document Editor" />
+    <meta property="og:description" content="Edit PDF and Word documents free, right in your browser. No account required, files never leave your device." />
+    <meta property="og:url" content="https://freedoc-editor.onrender.com/" />
+    <meta property="og:image" content="./public/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FreeDoc Editor – free online PDF and Word editor" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FreeDoc Editor – Free Online PDF &amp; Word Document Editor" />
+    <meta name="twitter:description" content="Edit PDF and Word documents free, right in your browser. No account required." />
+    <meta name="twitter:image" content="https://freedoc-editor.onrender.com/og-image.png" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "FreeDoc Editor",
+        "url": "https://freedoc-editor.onrender.com/",
+        "description": "Free online PDF and Word (.docx) editor that runs in your browser. Add text, cover and replace content, highlight, OCR and export.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Edit PDF with overlay text, cover boxes, highlights and images",
+          "OCR for scanned PDFs",
+          "Edit Word (.docx) with rich text, tables, lists and images",
+          "Runs locally in the browser, no upload to servers"
+        ]
+      }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@500;600;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
   </head>
   <body class="bg-light-background text-light-on-background font-body antialiased">
+    <noscript>FreeDoc Editor needs JavaScript enabled to edit PDF and Word documents in your browser.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
