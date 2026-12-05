@@ -4,6 +4,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import Icon from '../components/Icon.jsx';
 import EditorLogo from '../components/EditorLogo.jsx';
+import useSeo from '../lib/useSeo.js';
 import { getCurrentFile, setCurrentFile, addRecent, download } from '../lib/fileStore.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -25,6 +26,11 @@ const TOOLS = [
 ];
 
 export default function PdfEditor() {
+  useSeo({
+    title: 'Free Online PDF Editor – Add Text, Cover, Highlight & OCR | FreeDoc Editor',
+    description: 'Edit PDF files online for free. Add text, cover and replace content, highlight, insert images and run OCR on scanned pages. Runs in your browser, no signup.',
+    path: '/pdf-editor',
+  });
   const [fileName, setFileName] = useState('document.pdf');
   const [pdf, setPdf] = useState(null);
   const [pageCount, setPageCount] = useState(0);
@@ -42,6 +48,8 @@ export default function PdfEditor() {
   const [showRight, setShowRight] = useState(false);
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
+  const [checked, setChecked] = useState(() => new Set()); // multi-selected pages
+  const lastClicked = useRef(null);
 
   const canvasRef = useRef(null);
   const overlayRef = useRef(null);
@@ -109,6 +117,8 @@ export default function PdfEditor() {
       setDoc(docRef.current);
       past.current = []; future.current = [];
       setSelectedId(null);
+      setChecked(new Set());
+      lastClicked.current = null;
       setStatus('Loaded locally');
       setDirty(false);
     } catch (e) {
@@ -288,7 +298,38 @@ export default function PdfEditor() {
     setCurrentFile(file); addRecent(file, 'pdf'); loadFile(file);
   };
 
-  const pageStyle = useMemo(() => ({ width: pageSize.w * scale, height: pageSize.h * scale, transform: `rotate(${rot}deg)` }), [pageSize, scale, rot]);
+  /* ---------- multi-select pages + rotate ---------- */
+  const togglePage = (i) => setChecked((prev) => { const n = new Set(prev); n.has(i) ? n.delete(i) : n.add(i); return n; });
+  // Click anywhere on a thumbnail = toggle its selection (and open it in the main view).
+  // Shift + click = select a range from the last clicked page.
+  const onThumbClick = (e, i) => {
+    if (e.shiftKey && lastClicked.current !== null) {
+      const [a, b] = [lastClicked.current, i].sort((x, y) => x - y);
+      setChecked((prev) => { const n = new Set(prev); for (let k = a; k <= b; k++) n.add(k); return n; });
+    } else {
+      togglePage(i);
+    }
+    lastClicked.current = i;
+    setPageIdx(i);
+    setSelectedId(null);
+  };
+  const selectAllPages = () => setChecked(new Set(Array.from({ length: pageCount }, (_, i) => i)));
+  const clearPages = () => setChecked(new Set());
+  const rotatePages = (delta) => {
+    const targets = checked.size ? [...checked] : [pageIdx];
+    mutate((d) => {
+      const r = { ...d.rot };
+      targets.forEach((i) => { r[i] = ((((r[i] || 0) + delta) % 360) + 360) % 360; });
+      return { ...d, rot: r };
+    });
+    setStatus('Edited locally');
+  };
+  const rotateLabel = checked.size ? `${checked.size} selected page${checked.size > 1 ? 's' : ''}` : 'current page';
+
+  const swapped = rot === 90 || rot === 270;
+  const innerW = pageSize.w * scale, innerH = pageSize.h * scale;
+  const outerW = swapped ? innerH : innerW, outerH = swapped ? innerW : innerH;
+  const pageStyle = useMemo(() => ({ width: innerW, height: innerH, left: (outerW - innerW) / 2, top: (outerH - innerH) / 2, transform: `rotate(${rot}deg)` }), [innerW, innerH, outerW, outerH, rot]);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-light-surface-container-low text-light-on-surface">
@@ -320,42 +361,70 @@ export default function PdfEditor() {
       </header>
 
       <div className="relative flex-1 min-h-0 grid grid-rows-[minmax(0,1fr)] grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_280px]">
-        {/* Left sidebar */}
-        <aside className={`${showLeft ? 'flex' : 'hidden'} lg:flex flex-col bg-light-surface border-r border-light-outline-variant p-gutter-md gap-gutter-lg absolute inset-y-0 left-0 z-20 w-60 lg:static lg:w-auto overflow-y-auto min-h-0`}>
-          <div>
-            <h2 className="font-label text-label-md text-light-on-surface-variant mb-gutter-sm">PDF Tools</h2>
-            <div className="grid grid-cols-2 gap-gutter-xs" role="toolbar" aria-label="PDF editing tools">
-              {TOOLS.map((t) => (
-                <button key={t.id} type="button" disabled={!pdf || (toolsLocked && t.id !== 'select')}
-                  onClick={() => (t.id === 'image' ? (setTool('image'), imageInputRef.current.click()) : setTool(t.id))}
-                  className={`flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded font-label text-label-md cursor-pointer disabled:opacity-40 ${
-                    tool === t.id ? 'bg-light-secondary-container text-light-on-secondary-container' : 'text-light-on-surface-variant hover:bg-light-surface-container-low'}`}>
-                  <Icon name={t.icon} size={18} /><span>{t.label}</span>
-                </button>
-              ))}
+        {/* Left sidebar: Tools stay fixed, only the pages list scrolls */}
+        <aside className={`${showLeft ? 'flex' : 'hidden'} lg:flex flex-col bg-light-surface border-r border-light-outline-variant absolute inset-y-0 left-0 z-20 w-60 lg:static lg:w-auto min-h-0 overflow-hidden`}>
+          <div className="shrink-0 p-gutter-md border-b border-light-outline-variant flex flex-col gap-gutter-md">
+            <div>
+              <h2 className="font-label text-label-md text-light-on-surface-variant mb-gutter-sm">PDF Tools</h2>
+              <div className="grid grid-cols-2 gap-gutter-xs" role="toolbar" aria-label="PDF editing tools">
+                {TOOLS.map((t) => (
+                  <button key={t.id} type="button" disabled={!pdf || (toolsLocked && t.id !== 'select')}
+                    onClick={() => (t.id === 'image' ? (setTool('image'), imageInputRef.current.click()) : setTool(t.id))}
+                    className={`flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded font-label text-label-md cursor-pointer disabled:opacity-40 ${
+                      tool === t.id ? 'bg-light-secondary-container text-light-on-secondary-container' : 'text-light-on-surface-variant hover:bg-light-surface-container-low'}`}>
+                    <Icon name={t.icon} size={18} /><span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
+
+            <div>
+              <h2 className="font-label text-label-md text-light-on-surface-variant mb-gutter-xs">Rotate</h2>
+              <p className="font-body text-label-sm text-light-on-surface-variant mb-gutter-sm">Applies to: {rotateLabel}</p>
+              <div className="grid grid-cols-2 gap-gutter-xs">
+                <button type="button" disabled={!pdf} onClick={() => rotatePages(-90)} aria-label="Rotate left 90 degrees"
+                  className="flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low font-label text-label-md disabled:opacity-40 cursor-pointer">
+                  <Icon name="rotate_left" size={18} className="text-light-primary" /><span>Left</span>
+                </button>
+                <button type="button" disabled={!pdf} onClick={() => rotatePages(90)} aria-label="Rotate right 90 degrees"
+                  className="flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low font-label text-label-md disabled:opacity-40 cursor-pointer">
+                  <Icon name="rotate_right" size={18} className="text-light-primary" /><span>Right</span>
+                </button>
+              </div>
+            </div>
+
             <button type="button" onClick={runOcr} disabled={!pdf || ocrBusy}
-              className="mt-gutter-sm w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low font-label text-label-md disabled:opacity-40 cursor-pointer">
+              className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low font-label text-label-md disabled:opacity-40 cursor-pointer">
               <Icon name="document_scanner" size={18} className="text-light-primary" /><span>Run OCR on Page</span>
             </button>
           </div>
 
-          <div className="flex-1 flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="font-label text-label-md text-light-on-surface-variant">Pages ({pageCount})</h2>
-              <button type="button" disabled={!pdf}
-                onClick={() => mutate((d) => ({ ...d, rot: { ...d.rot, [pageIdx]: ((d.rot[pageIdx] || 0) + 90) % 360 } }))}
-                className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-primary hover:underline disabled:opacity-40 cursor-pointer">
-                <Icon name="rotate_right" size={16} /><span>Rotate</span>
-              </button>
+          <div className="flex-1 min-h-0 flex flex-col">
+            <div className="shrink-0 px-gutter-md pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-xs">
+              <div className="flex items-center justify-between">
+                <h2 className="font-label text-label-md text-light-on-surface-variant">Pages ({pageCount})</h2>
+                {checked.size > 0 && <span className="font-label text-label-sm text-light-primary">{checked.size} selected</span>}
+              </div>
+              {pdf && (
+                <div className="flex items-center gap-gutter-md font-label text-label-sm">
+                  <button type="button" onClick={selectAllPages} className="text-light-primary hover:underline cursor-pointer">Select all</button>
+                  <button type="button" onClick={clearPages} disabled={!checked.size} className="text-light-on-surface-variant hover:underline disabled:opacity-40 cursor-pointer">Clear</button>
+                </div>
+              )}
+              {pdf && <p className="font-body text-label-sm text-light-on-surface-variant">Click any page to select it. Shift + click selects a range.</p>}
             </div>
-            <div className="flex flex-col gap-gutter-sm">
+            <div className="flex-1 min-h-0 overflow-y-auto px-gutter-md pb-gutter-md flex flex-col gap-gutter-sm">
               {pdf && Array.from({ length: pageCount }, (_, i) => (
-                <button key={i} type="button" onClick={() => { setPageIdx(i); setSelectedId(null); }}
-                  className={`flex flex-col items-center gap-gutter-xs p-gutter-xs rounded border-2 cursor-pointer ${i === pageIdx ? 'border-light-primary bg-light-surface-container-low' : 'border-light-outline-variant bg-light-surface hover:border-light-primary'}`}>
-                  <Thumb pdf={pdf} index={i} />
-                  <span className="font-mono text-mono-sm">Page {i + 1}</span>
-                </button>
+                <div key={i} role="button" tabIndex={0} onClick={(e) => onThumbClick(e, i)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') onThumbClick(e, i); }}
+                  className={`relative flex flex-col items-center gap-gutter-xs p-gutter-xs rounded border-2 cursor-pointer select-none ${
+                    i === pageIdx ? 'border-light-primary' : 'border-light-outline-variant hover:border-light-primary'} ${checked.has(i) ? 'bg-light-secondary-container' : 'bg-light-surface'}`}>
+                  <input type="checkbox" checked={checked.has(i)} aria-label={`Select page ${i + 1}`}
+                    onClick={(e) => e.stopPropagation()} onChange={() => { togglePage(i); lastClicked.current = i; }}
+                    className="absolute top-gutter-sm left-gutter-sm z-10 rounded border-light-outline text-light-primary focus:ring-light-primary cursor-pointer" />
+                  <Thumb pdf={pdf} index={i} rot={doc.rot[i] || 0} />
+                  <span className="font-mono text-mono-sm">Page {i + 1}{(doc.rot[i] || 0) ? ` • ${doc.rot[i]}°` : ''}</span>
+                </div>
               ))}
               {!pdf && <p className="font-body text-body-md text-light-on-surface-variant">Page thumbnails appear here.</p>}
             </div>
@@ -404,7 +473,8 @@ export default function PdfEditor() {
                 <button type="button" disabled={pageIdx >= pageCount - 1} onClick={() => setPageIdx((i) => i + 1)} className="disabled:opacity-30 cursor-pointer" aria-label="Next page"><Icon name="chevron_right" size={18} /></button>
               </div>
               <div className="py-gutter-md">
-                <div className="relative bg-light-surface paper-shadow border border-light-outline-variant origin-center transition-transform duration-state-change" style={pageStyle}>
+                <div className="relative" style={{ width: outerW, height: outerH }}>
+                <div className="absolute bg-light-surface paper-shadow border border-light-outline-variant origin-center transition-transform duration-state-change" style={pageStyle}>
                   <canvas ref={canvasRef} className="absolute inset-0" />
                   <div ref={overlayRef} onPointerDown={onOverlayDown} onPointerMove={onOverlayMove} onPointerUp={onOverlayUp}
                     className={`absolute inset-0 ${tool === 'select' ? 'cursor-default' : 'cursor-crosshair'}`} style={{ touchAction: 'none' }}>
@@ -418,6 +488,7 @@ export default function PdfEditor() {
                         style={{ left: Math.min(draft.x0, draft.x1) * scale, top: Math.min(draft.y0, draft.y1) * scale, width: Math.abs(draft.x1 - draft.x0) * scale, height: Math.abs(draft.y1 - draft.y0) * scale }} />
                     )}
                   </div>
+                </div>
                 </div>
               </div>
             </>
@@ -530,21 +601,21 @@ function AnnView({ a, scale, selected, tool, onDown, onSelect, onText }) {
   );
 }
 
-function Thumb({ pdf, index }) {
+function Thumb({ pdf, index, rot = 0 }) {
   const ref = useRef(null);
   useEffect(() => {
     let task; let dead = false;
     (async () => {
       const page = await pdf.getPage(index + 1);
       if (dead || !ref.current) return;
-      const vp0 = page.getViewport({ scale: 1, rotation: 0 });
-      const vp = page.getViewport({ scale: 140 / vp0.width, rotation: 0 });
+      const vp0 = page.getViewport({ scale: 1, rotation: rot });
+      const vp = page.getViewport({ scale: 140 / vp0.width, rotation: rot });
       const c = ref.current;
       c.width = vp.width; c.height = vp.height;
       task = page.render({ canvasContext: c.getContext('2d'), viewport: vp });
       try { await task.promise; } catch { /* cancelled */ }
     })();
     return () => { dead = true; if (task) task.cancel(); };
-  }, [pdf, index]);
+  }, [pdf, index, rot]);
   return <canvas ref={ref} className="w-full h-auto border border-light-outline-variant rounded-sm bg-light-surface" />;
 }
