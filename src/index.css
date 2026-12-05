@@ -22,3 +22,66 @@
 .doc-editor .ProseMirror img { max-width: 100%; height: auto; }
 .doc-editor .ProseMirror img.ProseMirror-selectednode { outline: 2px solid #006948; }
 .doc-editor .ProseMirror .selectedCell { background: #C0EDD3; }
+
+/* ===== Home page: glass + animated background ===== */
+.glass {
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 32px rgba(0, 105, 72, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.glass-strong {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 40px rgba(0, 105, 72, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.glass-lift { transition: transform 200ms ease, box-shadow 200ms ease; }
+.glass-lift:hover { transform: translateY(-4px); box-shadow: 0 16px 44px rgba(0, 105, 72, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+
+.bg-blob { position: absolute; border-radius: 9999px; filter: blur(70px); will-change: transform; }
+.blob-1 { width: 540px; height: 540px; background: #68DBA9; opacity: .55; top: -140px; left: -120px; animation: float-a 22s ease-in-out infinite; }
+.blob-2 { width: 480px; height: 480px; background: #9FE3C4; opacity: .55; top: 18%; right: -140px; animation: float-b 26s ease-in-out infinite; }
+.blob-3 { width: 460px; height: 460px; background: #00855D; opacity: .22; bottom: -160px; left: 22%; animation: float-c 30s ease-in-out infinite; }
+.blob-4 { width: 340px; height: 340px; background: #7FD1D6; opacity: .40; top: 55%; left: -100px; animation: float-b 34s ease-in-out infinite reverse; }
+
+.bg-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(0, 105, 72, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  animation: dots-drift 40s linear infinite;
+}
+
+.float-icon { position: absolute; bottom: -80px; color: rgba(0, 105, 72, 0.16); animation: rise linear infinite; }
+
+.gradient-text {
+  background: linear-gradient(90deg, #006948, #2BB57F, #00855D, #006948);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: shimmer 6s ease-in-out infinite;
+}
+
+.fade-up { opacity: 0; animation: fade-up 700ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+.delay-1 { animation-delay: 100ms; } .delay-2 { animation-delay: 220ms; } .delay-3 { animation-delay: 340ms; } .delay-4 { animation-delay: 460ms; }
+
+.drop-glow { animation: pulse-ring 2.4s ease-out infinite; }
+
+@keyframes float-a { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(70px, -50px) scale(1.12); } 66% { transform: translate(-50px, 60px) scale(0.95); } }
+@keyframes float-b { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-80px, 70px) scale(1.15); } }
+@keyframes float-c { 0%, 100% { transform: translate(0, 0) scale(1); } 40% { transform: translate(90px, -60px) scale(0.92); } 70% { transform: translate(-60px, -30px) scale(1.1); } }
+@keyframes dots-drift { from { background-position: 0 0; } to { background-position: 280px 280px; } }
+@keyframes rise { 0% { transform: translateY(0) rotate(-8deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-115vh) rotate(12deg); opacity: 0; } }
+@keyframes shimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(0, 105, 72, 0.25); } 70%, 100% { box-shadow: 0 0 0 18px rgba(0, 105, 72, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-blob, .bg-dots, .float-icon, .gradient-text, .drop-glow { animation: none !important; }
+  .fade-up { animation: none; opacity: 1; }
+  .glass-lift { transition: none; }
+}

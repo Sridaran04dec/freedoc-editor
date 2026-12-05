@@ -4,7 +4,7 @@ import Icon from './Icon.jsx';
 export default function Header({ onUpload }) {
   const link = 'font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change';
   return (
-    <header className="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+    <header className="sticky top-0 z-30 glass !border-x-0 !border-t-0 !rounded-none">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
         <Link to="/" className="flex items-center gap-gutter-sm text-light-on-surface">
           <span className="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
@@ -22,7 +22,7 @@ export default function Header({ onUpload }) {
 
         <div className="flex items-center gap-gutter-sm">
           <button type="button" onClick={() => onUpload('.docx')}
-            className="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors cursor-pointer">
+            className="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-white/60 backdrop-blur text-light-on-surface border border-white/80 hover:bg-white/90 transition-colors cursor-pointer">
             <Icon name="description" size={18} className="text-light-primary" />
             <span className="font-label text-label-lg">Upload Word</span>
           </button>

@@ -2,11 +2,19 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '../components/Header.jsx';
 import Icon from '../components/Icon.jsx';
+import AnimatedBackground from '../components/AnimatedBackground.jsx';
+import useSeo from '../lib/useSeo.js';
 import { setCurrentFile, getRecent, addRecent, clearRecent, fmtSize, timeAgo } from '../lib/fileStore.js';
 
 const MAX_BYTES = 50 * 1024 * 1024;
 
 export default function Home() {
+  useSeo({
+    title: 'FreeDoc Editor – Free Online PDF & Word Document Editor',
+    description: 'Edit PDF and Word (.docx) files free in your browser. Add text, cover and replace content, highlight, run OCR and download. No signup, files never leave your device.',
+    path: '/',
+  });
+
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -38,34 +46,36 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="relative min-h-screen flex flex-col">
+      <AnimatedBackground />
       <Header onUpload={triggerUpload} />
       <input ref={inputRef} type="file" accept=".pdf,.docx" className="sr-only"
         onChange={(e) => { handleFile(e.target.files?.[0]); e.target.value = ''; }} />
 
       <main className="flex-1">
-        <section className="bg-light-surface border-b border-light-outline-variant py-gutter-xl md:py-section">
+        {/* Hero */}
+        <section className="py-gutter-xl md:py-section">
           <div className="max-w-5xl mx-auto px-gutter-md md:px-gutter-lg text-center flex flex-col items-center gap-gutter-lg">
-            <div className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-              <Icon name="lock" size={16} />
+            <div className="fade-up inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full glass text-light-on-secondary-container">
+              <Icon name="lock" size={16} className="text-light-primary" />
               <span className="font-label text-label-md">No account required • Processed locally in your browser</span>
             </div>
 
-            <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance max-w-3xl">
-              Edit PDF and Word documents free, right in your browser.
+            <h1 className="fade-up delay-1 font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance max-w-3xl">
+              Edit PDF and Word documents <span className="gradient-text">free</span>, right in your browser.
             </h1>
-            <p className="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-2xl">
+            <p className="fade-up delay-2 font-body text-body-lg text-light-on-surface-variant text-pretty max-w-2xl">
               Annotate, cover-and-replace text, run OCR on scanned PDFs, or edit DOCX documents with full rich-text
               formatting—without subscriptions or uploads to third-party servers.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-gutter-md">
+            <div className="fade-up delay-3 flex flex-wrap items-center justify-center gap-gutter-md">
               <button type="button" onClick={() => triggerUpload('.pdf')}
-                className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors cursor-pointer">
+                className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary shadow-lg shadow-emerald-900/20 hover:bg-light-primary-container hover:-translate-y-0.5 transition-all cursor-pointer">
                 <Icon name="picture_as_pdf" /><span className="font-label text-label-lg">Upload PDF</span>
               </button>
               <button type="button" onClick={() => triggerUpload('.docx')}
-                className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors cursor-pointer">
+                className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full glass text-light-on-surface hover:bg-white/90 hover:-translate-y-0.5 transition-all cursor-pointer">
                 <Icon name="description" className="text-light-primary" /><span className="font-label text-label-lg">Upload Word (.docx)</span>
               </button>
             </div>
@@ -77,13 +87,15 @@ export default function Home() {
               onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
-              className={`w-full max-w-3xl mt-gutter-sm p-gutter-xl rounded-md border-2 border-dashed transition-colors cursor-pointer flex flex-col items-center gap-gutter-sm ${
-                dragging ? 'border-light-primary bg-light-secondary-container' : 'border-light-outline-variant bg-light-surface-container-low hover:border-light-primary'
+              className={`fade-up delay-4 w-full max-w-3xl mt-gutter-sm p-gutter-xl rounded-lg border-2 border-dashed transition-all cursor-pointer flex flex-col items-center gap-gutter-sm ${
+                dragging
+                  ? 'border-light-primary bg-white/90 scale-[1.02] shadow-2xl'
+                  : 'border-light-primary/40 glass-strong hover:border-light-primary hover:-translate-y-1'
               }`}>
-              <div className="w-12 h-12 rounded-full bg-light-surface border border-light-outline-variant flex items-center justify-center text-light-primary">
-                <Icon name="upload_file" size={24} />
+              <div className="drop-glow w-14 h-14 rounded-full bg-white/80 border border-white flex items-center justify-center text-light-primary">
+                <Icon name="upload_file" size={26} />
               </div>
-              <p className="font-headline text-title-lg">Drop your PDF or DOCX file here</p>
+              <p className="font-headline text-title-lg">{dragging ? 'Release to open your file' : 'Drop your PDF or DOCX file here'}</p>
               <p className="font-body text-body-md text-light-on-surface-variant">
                 Supports <span className="font-mono text-mono-sm text-light-on-surface">.pdf</span> and{' '}
                 <span className="font-mono text-mono-sm text-light-on-surface">.docx</span> up to 50 MB
@@ -91,13 +103,14 @@ export default function Home() {
             </div>
 
             {error && (
-              <div role="alert" className="w-full max-w-3xl p-gutter-md rounded border border-light-error bg-light-error-container text-light-error font-body text-body-md text-left">
+              <div role="alert" className="w-full max-w-3xl p-gutter-md rounded-md border border-light-error/40 bg-light-error-container/80 backdrop-blur text-light-error font-body text-body-md text-left">
                 {error}
               </div>
             )}
           </div>
         </section>
 
+        {/* Recent */}
         <section className="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl">
           <div className="flex items-center justify-between gap-gutter-md mb-gutter-lg">
             <div>
@@ -105,19 +118,19 @@ export default function Home() {
               <p className="font-body text-body-md text-light-on-surface-variant">Only file names are stored in your browser. Re-upload a file to keep editing it.</p>
             </div>
             <button type="button" onClick={() => { clearRecent(); setRecent([]); }}
-              className="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
+              className="px-gutter-md py-gutter-xs rounded-full glass font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface cursor-pointer">
               Clear history
             </button>
           </div>
 
           {recent.length === 0 ? (
-            <div className="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface text-center font-body text-body-md text-light-outline">
+            <div className="glass p-gutter-lg rounded-lg text-center font-body text-body-md text-light-on-surface-variant">
               No recent local documents. Upload a PDF or Word file above to begin.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
               {recent.map((r) => (
-                <article key={r.name} className="bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md h-full">
+                <article key={r.name} className="glass glass-lift rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-md h-full">
                   <header className="flex items-start justify-between gap-gutter-sm">
                     <div className="flex items-start gap-gutter-sm min-w-0">
                       <Icon name={r.type === 'pdf' ? 'picture_as_pdf' : 'description'} className={r.type === 'pdf' ? 'text-light-tertiary mt-gutter-xs' : 'text-light-primary mt-gutter-xs'} size={22} />
@@ -126,9 +139,9 @@ export default function Home() {
                         <p className="font-mono text-mono-sm text-light-on-surface-variant">{fmtSize(r.size)}</p>
                       </div>
                     </div>
-                    <span className="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm uppercase">{r.type}</span>
+                    <span className="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container/80 text-light-on-secondary-container font-label text-label-sm uppercase">{r.type}</span>
                   </header>
-                  <footer className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                  <footer className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-white/70">
                     <span className="font-label text-label-sm text-light-on-surface-variant">Opened {timeAgo(r.at)}</span>
                     <Link to={r.type === 'pdf' ? '/pdf-editor' : '/word-editor'} className="font-label text-label-lg text-light-primary hover:underline">
                       {r.type === 'pdf' ? 'Open PDF Editor' : 'Open Word Editor'}
@@ -140,7 +153,8 @@ export default function Home() {
           )}
         </section>
 
-        <section id="formats" className="bg-light-surface border-t border-b border-light-outline-variant py-gutter-xl">
+        {/* Features */}
+        <section id="formats" className="py-gutter-xl">
           <div className="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg">
             <div className="mb-gutter-lg max-w-2xl">
               <h2 className="font-headline text-headline-md mb-gutter-xs">Built for honest, reliable document editing</h2>
@@ -149,13 +163,13 @@ export default function Home() {
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
-              <FeatureCard icon="picture_as_pdf" title="PDF Editor (.pdf)" stack="PDF.js + pdf-lib + Tesseract.js" items={[
+              <FeatureCard icon="picture_as_pdf" title="PDF Editor (.pdf)" stack="PDF.js + pdf-lib + Tesseract.js" to="/pdf-editor" items={[
                 'Cover-and-replace whiteout boxes + replacement text',
-                'Highlights and text annotations',
+                'Highlights, text and image placement',
                 'Client-side OCR text extraction for scanned pages',
-                'Preserves original page dimensions',
+                'Multi-select pages and rotate them together',
               ]} />
-              <FeatureCard icon="description" title="Word Editor (.docx)" stack="Mammoth.js + Tiptap + docx" items={[
+              <FeatureCard icon="description" title="Word Editor (.docx)" stack="Mammoth.js + Tiptap + docx" to="/word-editor" items={[
                 'Edit headings, paragraphs, bold, italic, underline, and colors',
                 'Create and modify bullet lists, numbered lists, and tables',
                 'Insert and remove PNG/JPG/JPEG images',
@@ -166,7 +180,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer id="privacy" className="bg-light-surface py-gutter-lg border-t border-light-outline-variant">
+      <footer id="privacy" className="glass !border-x-0 !border-b-0 !rounded-none py-gutter-lg">
         <div className="max-w-6xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
           <div className="flex items-start gap-gutter-sm max-w-2xl">
             <Icon name="verified_user" className="text-light-primary mt-gutter-xs" />
@@ -183,11 +197,11 @@ export default function Home() {
   );
 }
 
-function FeatureCard({ icon, title, stack, items }) {
+function FeatureCard({ icon, title, stack, items, to }) {
   return (
-    <article className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full">
+    <article className="glass glass-lift rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-full">
       <header className="flex items-center gap-gutter-sm">
-        <div className="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-md bg-gradient-to-br from-light-primary to-light-primary-container text-white flex items-center justify-center shrink-0 shadow-md">
           <Icon name={icon} />
         </div>
         <div>
@@ -200,6 +214,9 @@ function FeatureCard({ icon, title, stack, items }) {
           <li key={t} className="flex items-center gap-gutter-xs"><Icon name="check" size={16} className="text-light-primary" />{t}</li>
         ))}
       </ul>
+      <Link to={to} className="mt-auto inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+        Open editor <Icon name="arrow_forward" size={16} />
+      </Link>
     </article>
   );
 }
