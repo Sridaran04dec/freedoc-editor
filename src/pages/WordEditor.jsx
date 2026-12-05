@@ -14,6 +14,8 @@ import TableCell from '@tiptap/extension-table-cell';
 import mammoth from 'mammoth';
 import Icon from '../components/Icon.jsx';
 import EditorLogo from '../components/EditorLogo.jsx';
+import useFileNamePrompt from '../components/FileNameDialog.jsx';
+import useSeo from '../lib/useSeo.js';
 import { jsonToDocxBlob } from '../lib/docxExport.js';
 import { getCurrentFile, setCurrentFile, addRecent, download } from '../lib/fileStore.js';
 
@@ -43,6 +45,11 @@ const FontSize = Extension.create({
 const STARTER = `<h1>Untitled document</h1><p>Start typing, or open a .docx file to edit it here.</p>`;
 
 export default function WordEditor() {
+  useSeo({
+    title: 'Free Online Word Editor – Edit DOCX Files in Your Browser | FreeDoc Editor',
+    description: 'Edit Word (.docx) documents online for free. Format text, add tables, lists and images, then download as DOCX. No signup, files stay on your device.',
+    path: '/word-editor',
+  });
   const [fileName, setFileName] = useState('document.docx');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -51,6 +58,7 @@ export default function WordEditor() {
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const { askName, dialog } = useFileNamePrompt('.docx');
   const fileRef = useRef(null);
   const imgRef = useRef(null);
 
@@ -121,10 +129,13 @@ export default function WordEditor() {
 
   const exportDocx = async () => {
     if (!editor) return false;
+    const outName = await askName(fileName);
+    if (!outName) return false; // user cancelled
     setStatus('Exporting…');
     try {
       const blob = await jsonToDocxBlob(editor.getJSON());
-      download(blob, fileName.replace(/\.docx$/i, '') + '.docx');
+      download(blob, outName);
+      setFileName(outName);
       setStatus('Exported DOCX');
       setDirty(false);
       return true;
@@ -156,6 +167,7 @@ export default function WordEditor() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-light-surface-container-low text-light-on-surface">
+      {dialog}
       <input ref={fileRef} type="file" accept=".docx" className="sr-only" onChange={(e) => { onFilePicked(e.target.files?.[0]); e.target.value = ''; }} />
       <input ref={imgRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={(e) => { onImagePicked(e.target.files?.[0]); e.target.value = ''; }} />
 

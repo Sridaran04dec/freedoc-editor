@@ -4,6 +4,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import Icon from '../components/Icon.jsx';
 import EditorLogo from '../components/EditorLogo.jsx';
+import useFileNamePrompt from '../components/FileNameDialog.jsx';
 import useSeo from '../lib/useSeo.js';
 import { getCurrentFile, setCurrentFile, addRecent, download } from '../lib/fileStore.js';
 
@@ -48,6 +49,7 @@ export default function PdfEditor() {
   const [showRight, setShowRight] = useState(false);
   const [draft, setDraft] = useState(null);
   const [dirty, setDirty] = useState(false);
+  const { askName, dialog } = useFileNamePrompt('.pdf');
   const [checked, setChecked] = useState(() => new Set()); // multi-selected pages
   const lastClicked = useRef(null);
 
@@ -250,6 +252,8 @@ export default function PdfEditor() {
   /* ---------- export ---------- */
   const exportPdf = async () => {
     if (!bytesRef.current) return false;
+    const outName = await askName(fileName);
+    if (!outName) return false; // user cancelled
     setStatus('Exporting…');
     try {
       const out = await PDFDocument.load(bytesRef.current, { ignoreEncryption: true });
@@ -279,8 +283,8 @@ export default function PdfEditor() {
         if (r) page.setRotation(degrees((page.getRotation().angle + r) % 360));
       }
       const blob = new Blob([await out.save()], { type: 'application/pdf' });
-      const base = fileName.replace(/\.pdf$/i, '');
-      download(blob, `${base}-edited.pdf`);
+      download(blob, outName);
+      setFileName(outName);
       setStatus('Exported PDF');
       setDirty(false);
       if (skipped) setError(`${skipped} line(s) contain characters that standard PDF fonts cannot draw and were skipped.`);
@@ -333,6 +337,7 @@ export default function PdfEditor() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-light-surface-container-low text-light-on-surface">
+      {dialog}
       <input ref={fileInputRef} type="file" accept=".pdf" className="sr-only" onChange={(e) => { onFilePicked(e.target.files?.[0]); e.target.value = ''; }} />
       <input ref={imageInputRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={(e) => { onImagePicked(e.target.files?.[0]); e.target.value = ''; }} />
 
